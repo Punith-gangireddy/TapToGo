@@ -1,4 +1,3 @@
-import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, User, LogOut, CreditCard, Settings, Clock, MapPin } from 'lucide-react';
 import { Card, CardContent, CardHeader } from '../components/ui/Card';

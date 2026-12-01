@@ -1,7 +1,6 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { ArrowLeft, Search, MapPin } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import Input from '../components/ui/Input';
 import { searchLocations } from '../utils/helpers';
 
 const Maps = () => {

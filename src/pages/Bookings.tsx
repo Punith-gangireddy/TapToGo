@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ArrowLeft, MapPin, ArrowRight, Car, Bike, Bus } from 'lucide-react';
 import { Card, CardContent } from '../components/ui/Card';
-import Input from '../components/ui/Input';
 import Button from '../components/ui/Button';
 import { searchLocations, getDistance, calculatePrice, formatCurrency } from '../utils/helpers';
 import { vehicles } from '../data/vehicles';

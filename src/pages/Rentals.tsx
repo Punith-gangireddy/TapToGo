@@ -1,6 +1,6 @@
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { Search, Star, Fuel, Users, Cog, MapPin, CheckCircle2, X } from 'lucide-react';
+import { Search, Star, Fuel, Users, Cog, CheckCircle2, X } from 'lucide-react';
 import { vehicles, vehicleCategories } from '../data/vehicles';
 import { Vehicle } from '../types';
 import Button from '../components/ui/Button';
