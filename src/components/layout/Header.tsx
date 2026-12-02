@@ -115,7 +115,7 @@ const NavLinks = ({ mobile = false }: NavLinksProps) => {
     },
     { 
       to: '/rentals', 
-      label: 'Rentals',
+      label: 'Rental cars',
       bg: 'https://images.pexels.com/photos/3802510/pexels-photo-3802510.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2'
     },
     { 

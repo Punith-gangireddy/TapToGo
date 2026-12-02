@@ -7,6 +7,8 @@ export interface Vehicle {
   category: VehicleCategory;
   pricePerDay: number;
   image: string;
+  imageCredit?: string;
+  imageSource?: string;
   description: string;
   seats: number;
   fuel: string;

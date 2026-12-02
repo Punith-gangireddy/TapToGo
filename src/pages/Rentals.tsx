@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { Search, Star, Fuel, Users, Cog, CheckCircle2, X } from 'lucide-react';
+import { Search, Star, Fuel, Users, Cog, CheckCircle2, X, Car } from 'lucide-react';
 import { vehicles, vehicleCategories } from '../data/vehicles';
 import { Vehicle } from '../types';
 import Button from '../components/ui/Button';
@@ -135,16 +135,33 @@ const Rentals = () => {
                 className="group relative rounded-2xl overflow-hidden bg-navy-900 border border-white/10 hover:border-purple-500/50 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-purple-600/20"
               >
                 <div className="relative h-52 overflow-hidden">
-                  <img
-                    src={vehicle.image}
-                    alt={vehicle.name}
-                    loading="lazy"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
+                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-gradient-to-br from-navy-800 to-navy-950 text-gray-500">
+                    <Car className="h-10 w-10 text-purple-400/70" />
+                    <span className="text-xs">Exact model photo unavailable</span>
+                  </div>
+                  {vehicle.image && (
+                    <img
+                      src={vehicle.image}
+                      alt={vehicle.name}
+                      loading="lazy"
+                      onError={event => { event.currentTarget.style.display = 'none'; }}
+                      className="absolute inset-0 h-full w-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                  )}
                   <div className="absolute inset-0 bg-gradient-to-t from-navy-900 via-transparent to-transparent" />
                   <span className="absolute top-3 left-3 px-3 py-1 rounded-full text-xs font-semibold bg-purple-600/90 text-white backdrop-blur-sm">
                     {vehicle.category}
                   </span>
+                  {vehicle.imageCredit && vehicle.imageSource && (
+                    <a
+                      href={vehicle.imageSource}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="absolute bottom-2 right-2 text-[10px] text-white/80 hover:text-white"
+                    >
+                      Photo: {vehicle.imageCredit}
+                    </a>
+                  )}
                   <span className="absolute top-3 right-3 flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-navy-950/80 text-amber-400 backdrop-blur-sm">
                     <Star className="h-3 w-3 fill-amber-400" /> {vehicle.rating}
                   </span>
