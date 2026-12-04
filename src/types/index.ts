@@ -16,6 +16,13 @@ export interface Vehicle {
   rating: number;
   reviews: number;
   features: string[];
+  rentalLocation: RentalLocation;
+}
+
+export interface RentalLocation {
+  city: string;
+  latitude: number;
+  longitude: number;
 }
 
 export interface Hotel {
@@ -44,6 +51,8 @@ export interface Trip {
   nights: number;
   price: number;
   image: string;
+  imageCredit?: string;
+  imageSource?: string;
   rating: number;
   reviews: number;
   bestTime: string;

@@ -1,26 +1,61 @@
 import { useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { Search, Star, Fuel, Users, Cog, CheckCircle2, X, Car } from 'lucide-react';
+import { Search, Star, Fuel, Users, Cog, CheckCircle2, X, Car, LocateFixed, MapPin } from 'lucide-react';
 import { vehicles, vehicleCategories } from '../data/vehicles';
 import { Vehicle } from '../types';
 import Button from '../components/ui/Button';
 import RentalBookingForm from '../components/ui/RentalBookingForm';
 import { useBookings } from '../contexts/BookingsContext';
+import { useAppContext } from '../contexts/AppContext';
 import { formatCurrency } from '../utils/helpers';
+
+const distanceBetween = (latitudeA: number, longitudeA: number, latitudeB: number, longitudeB: number) => {
+  const radians = (degrees: number) => degrees * Math.PI / 180;
+  const latitudeDifference = radians(latitudeB - latitudeA);
+  const longitudeDifference = radians(longitudeB - longitudeA);
+  const distance = Math.sin(latitudeDifference / 2) ** 2
+    + Math.cos(radians(latitudeA)) * Math.cos(radians(latitudeB)) * Math.sin(longitudeDifference / 2) ** 2;
+  return 6371 * 2 * Math.atan2(Math.sqrt(distance), Math.sqrt(1 - distance));
+};
 
 const Rentals = () => {
   const location = useLocation();
   const queryParams = new URLSearchParams(location.search);
   const searchLocation = queryParams.get('location');
   const { addRentalBooking } = useBookings();
+  const { currentLocation, isLocating, locationError, locateUser } = useAppContext();
 
   const [activeFilter, setActiveFilter] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [bookingVehicle, setBookingVehicle] = useState<Vehicle | null>(null);
   const [confirmedVehicle, setConfirmedVehicle] = useState<string | null>(null);
 
+  const queryLatitudeValue = queryParams.get('lat');
+  const queryLongitudeValue = queryParams.get('lon');
+  const queryLatitude = Number(queryLatitudeValue);
+  const queryLongitude = Number(queryLongitudeValue);
+  const hasQueryCoordinates = queryLatitudeValue !== null && queryLatitudeValue.trim() !== ''
+    && queryLongitudeValue !== null && queryLongitudeValue.trim() !== ''
+    && Number.isFinite(queryLatitude) && Math.abs(queryLatitude) <= 90
+    && Number.isFinite(queryLongitude) && Math.abs(queryLongitude) <= 180;
+  const originLatitude = hasQueryCoordinates ? queryLatitude : currentLocation?.latitude;
+  const originLongitude = hasQueryCoordinates ? queryLongitude : currentLocation?.longitude;
+
+  const nearestBranch = useMemo(() => {
+    if (originLatitude === undefined || originLongitude === undefined) return null;
+    const branches = new Map(vehicles.map(vehicle => [vehicle.rentalLocation.city, vehicle.rentalLocation]));
+    return [...branches.values()]
+      .map(branch => ({
+        ...branch,
+        distance: distanceBetween(originLatitude, originLongitude, branch.latitude, branch.longitude)
+      }))
+      .sort((a, b) => a.distance - b.distance)[0] || null;
+  }, [originLatitude, originLongitude]);
+
   const filteredVehicles = useMemo(() => {
-    let result = vehicles;
+    let result = nearestBranch
+      ? vehicles.filter(vehicle => vehicle.rentalLocation.city === nearestBranch.city)
+      : vehicles;
     if (activeFilter !== 'All') {
       result = result.filter(v => v.category === activeFilter);
     }
@@ -33,7 +68,7 @@ const Rentals = () => {
       );
     }
     return result;
-  }, [activeFilter, searchQuery]);
+  }, [activeFilter, searchQuery, nearestBranch]);
 
   const handleBookingConfirm = (vehicle: Vehicle, booking: {
     pickupLocation: string;
@@ -82,9 +117,30 @@ const Rentals = () => {
         <div className="relative container mx-auto px-4">
           <p className="text-purple-400 font-semibold tracking-wide uppercase text-sm mb-2">Premium Car Rentals</p>
           <h1 className="text-4xl md:text-5xl font-bold text-white mb-3">
-            {searchLocation ? <>Cars in <span className="bg-gradient-to-r from-purple-400 to-fuchsia-400 bg-clip-text text-transparent">{searchLocation.split(',')[0]}</span></> : <>Drive India, <span className="bg-gradient-to-r from-purple-400 to-fuchsia-400 bg-clip-text text-transparent">Your Way</span></>}
+            {(searchLocation || currentLocation) ? <>Cars near <span className="bg-gradient-to-r from-purple-400 to-fuchsia-400 bg-clip-text text-transparent">{(searchLocation || currentLocation?.city)?.split(',')[0]}</span></> : <>Drive India, <span className="bg-gradient-to-r from-purple-400 to-fuchsia-400 bg-clip-text text-transparent">Your Way</span></>}
           </h1>
           <p className="text-gray-400 max-w-2xl">From the nimble Swift to the mighty Fortuner — self-drive or with chauffeur, across 40+ Indian cities.</p>
+          <div className="mt-5 flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={() => void locateUser()}
+              disabled={isLocating}
+              className="inline-flex items-center gap-2 rounded-lg border border-purple-400/30 bg-purple-500/10 px-4 py-2 text-sm font-medium text-purple-200 hover:bg-purple-500/20 disabled:opacity-60"
+            >
+              <LocateFixed className="h-4 w-4" />
+              {isLocating ? 'Finding location...' : currentLocation ? 'Refresh my location' : 'Find cars near me'}
+            </button>
+            {nearestBranch && (
+              <p className="inline-flex items-center gap-1.5 text-sm text-gray-400">
+                <MapPin className="h-4 w-4 text-purple-400" />
+                Nearest pickup: {nearestBranch.city} · {Math.round(nearestBranch.distance)} km away
+              </p>
+            )}
+          </div>
+          {locationError && <p role="alert" className="mt-3 text-sm text-red-300">{locationError}</p>}
+          {nearestBranch && (
+            <p className="mt-2 text-xs text-gray-500">Showing demo fleet vehicles available at the closest pickup location.</p>
+          )}
         </div>
       </section>
 
@@ -137,7 +193,7 @@ const Rentals = () => {
                 <div className="relative h-52 overflow-hidden">
                   <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-gradient-to-br from-navy-800 to-navy-950 text-gray-500">
                     <Car className="h-10 w-10 text-purple-400/70" />
-                    <span className="text-xs">Exact model photo unavailable</span>
+                    <span className="text-xs">Photo unavailable</span>
                   </div>
                   {vehicle.image && (
                     <img
@@ -180,6 +236,12 @@ const Rentals = () => {
                     <span className="flex items-center gap-1.5"><Fuel className="h-4 w-4 text-purple-400" />{vehicle.fuel}</span>
                     <span className="flex items-center gap-1.5"><Cog className="h-4 w-4 text-purple-400" />{vehicle.transmission}</span>
                   </div>
+                  {nearestBranch && (
+                    <p className="mb-4 flex items-center gap-1.5 text-xs text-gray-500">
+                      <MapPin className="h-3.5 w-3.5 text-purple-400" />
+                      Pickup in {vehicle.rentalLocation.city}
+                    </p>
+                  )}
 
                   <div className="flex items-end justify-between">
                     <div>

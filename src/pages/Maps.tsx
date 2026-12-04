@@ -1,149 +1,161 @@
-import { useState, useEffect, useRef } from 'react';
-import { ArrowLeft, Search, MapPin } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ArrowLeft, LocateFixed, MapPin, Search } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { searchLocations } from '../utils/helpers';
+import { useAppContext } from '../contexts/AppContext';
+import { MapPlace, searchMapPlaces } from '../utils/location';
 
 const Maps = () => {
   const [searchQuery, setSearchQuery] = useState('');
-  const [searchResults, setSearchResults] = useState<string[]>([]);
+  const [searchResults, setSearchResults] = useState<MapPlace[]>([]);
   const [isSearching, setIsSearching] = useState(false);
-  const [selectedLocation, setSelectedLocation] = useState<string | null>(null);
-  const searchInputRef = useRef<HTMLInputElement>(null);
+  const [searchError, setSearchError] = useState<string | null>(null);
+  const [selectedPlace, setSelectedPlace] = useState<MapPlace | null>(null);
+  const { currentLocation, isLocating, locationError, locateUser } = useAppContext();
 
   useEffect(() => {
-    const handleSearch = async () => {
-      if (searchQuery.trim() === '') {
-        setSearchResults([]);
-        return;
-      }
-      
+    if (!searchQuery.trim()) {
+      setSearchResults([]);
+      setSearchError(null);
+      setIsSearching(false);
+      return;
+    }
+
+    const controller = new AbortController();
+    const timeout = window.setTimeout(async () => {
       setIsSearching(true);
+      setSearchError(null);
       try {
-        const results = await searchLocations(searchQuery);
+        const results = await searchMapPlaces(searchQuery.trim(), controller.signal);
         setSearchResults(results);
       } catch (error) {
-        console.error('Error searching locations:', error);
+        if (error instanceof Error && error.name === 'AbortError') return;
+        setSearchError(error instanceof Error ? error.message : 'Place search failed.');
       } finally {
-        setIsSearching(false);
+        if (!controller.signal.aborted) setIsSearching(false);
       }
-    };
+    }, 700);
 
-    const debounceTimeout = setTimeout(handleSearch, 300);
-    return () => clearTimeout(debounceTimeout);
+    return () => {
+      window.clearTimeout(timeout);
+      controller.abort();
+    };
   }, [searchQuery]);
 
-  const handleSelectLocation = (location: string) => {
-    setSelectedLocation(location);
-    setSearchQuery(location);
-    setSearchResults([]);
-  };
+  useEffect(() => {
+    if (!currentLocation) return;
+    setSelectedPlace({
+      id: 'current-location',
+      name: currentLocation.city,
+      address: currentLocation.address,
+      latitude: currentLocation.latitude,
+      longitude: currentLocation.longitude,
+      city: currentLocation.city
+    });
+  }, [currentLocation]);
+
+  const mapUrl = selectedPlace
+    ? `https://maps.google.com/maps?q=${selectedPlace.latitude},${selectedPlace.longitude}&z=14&output=embed`
+    : 'https://maps.google.com/maps?q=India&z=5&output=embed';
+  const rentalsUrl = selectedPlace
+    ? `/rentals?location=${encodeURIComponent(selectedPlace.city)}&lat=${selectedPlace.latitude}&lon=${selectedPlace.longitude}`
+    : '/rentals';
+  const bookingsUrl = selectedPlace
+    ? `/bookings?location=${encodeURIComponent(selectedPlace.address)}`
+    : '/bookings';
 
   return (
-    <div className="min-h-screen bg-gray-900 text-white relative">
-      {/* Map Background */}
-      <div 
-        className="absolute inset-0 z-0 bg-cover bg-center opacity-40" 
-        style={{ 
-          backgroundImage: 'url(https://images.pexels.com/photos/4449791/pexels-photo-4449791.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2)'
-        }}
-      />
-      
-      {/* Gradient Overlay */}
-      <div className="absolute inset-0 bg-gradient-to-b from-gray-900 via-gray-900/70 to-gray-900 z-10" />
-      
-      {/* Content */}
-      <div className="relative z-20 container mx-auto px-4 pt-20 pb-10">
-        <div className="flex items-center mb-8">
-          <Link 
-            to="/" 
-            className="flex items-center text-white hover:text-indigo-300 transition-colors"
-          >
+    <div className="min-h-screen bg-gray-900 text-white">
+      <div className="container mx-auto px-4 pt-24 pb-10">
+        <div className="flex items-center justify-between gap-4 mb-8">
+          <Link to="/" className="flex items-center text-white hover:text-indigo-300 transition-colors">
             <ArrowLeft className="h-5 w-5 mr-2" />
             <span>Back to Home</span>
           </Link>
+          <button
+            type="button"
+            onClick={() => void locateUser()}
+            disabled={isLocating}
+            className="inline-flex items-center gap-2 rounded-lg border border-gray-700 bg-gray-800 px-4 py-2 text-sm text-white hover:bg-gray-700 disabled:opacity-60"
+          >
+            <LocateFixed className="h-4 w-4" />
+            {isLocating ? 'Finding location...' : 'Use my location'}
+          </button>
         </div>
-        
-        {/* Search Area */}
-        <div className="max-w-md mx-auto">
-          <div className="mb-4">
-            <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                <Search className="h-5 w-5 text-gray-400" />
-              </div>
-              <input
-                ref={searchInputRef}
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search locations..."
-                className="pl-10 pr-4 py-3 w-full rounded-lg bg-gray-800/90 backdrop-blur-sm border border-gray-700 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-300"
-              />
-              {isSearching && (
-                <div className="absolute inset-y-0 right-0 pr-3 flex items-center">
-                  <div className="animate-spin h-5 w-5 border-2 border-indigo-500 rounded-full border-t-transparent"></div>
-                </div>
-              )}
-            </div>
-            
-            {/* Search Results */}
+
+        <div className="max-w-2xl mx-auto mb-6">
+          <h1 className="text-3xl font-bold mb-2">Explore places</h1>
+          <p className="text-gray-400 mb-5">Search Indian cities and landmarks to see them on the map.</p>
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={event => setSearchQuery(event.target.value)}
+              placeholder="Search a city, landmark or address..."
+              aria-label="Search a city, landmark or address"
+              className="w-full rounded-xl border border-gray-700 bg-gray-800 py-3 pl-11 pr-12 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+            {isSearching && (
+              <span className="absolute right-4 top-1/2 h-5 w-5 -translate-y-1/2 animate-spin rounded-full border-2 border-indigo-500 border-t-transparent" />
+            )}
             {searchResults.length > 0 && (
-              <div className="mt-2 bg-gray-800/90 backdrop-blur-sm border border-gray-700 rounded-lg overflow-hidden shadow-lg">
-                <ul>
-                  {searchResults.map((location, index) => (
-                    <li key={index}>
-                      <button
-                        onClick={() => handleSelectLocation(location)}
-                        className="w-full px-4 py-3 text-left hover:bg-gray-700/50 flex items-center transition-colors"
-                      >
-                        <MapPin className="h-5 w-5 mr-2 text-indigo-400" />
-                        {location}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
+              <ul className="absolute z-20 mt-2 max-h-80 w-full overflow-y-auto rounded-xl border border-gray-700 bg-gray-800 shadow-xl">
+                {searchResults.map(place => (
+                  <li key={place.id}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedPlace(place);
+                        setSearchQuery(place.address);
+                        setSearchResults([]);
+                      }}
+                      className="flex w-full items-start gap-3 px-4 py-3 text-left hover:bg-gray-700"
+                    >
+                      <MapPin className="mt-1 h-5 w-5 shrink-0 text-indigo-400" />
+                      <span>
+                        <span className="block font-medium">{place.name}</span>
+                        <span className="block text-sm text-gray-400">{place.address}</span>
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+          {searchError && <p role="alert" className="mt-3 text-sm text-red-300">{searchError}</p>}
+          {locationError && <p role="alert" className="mt-3 text-sm text-red-300">{locationError}</p>}
+        </div>
+
+        <div className="overflow-hidden rounded-2xl border border-gray-700 bg-gray-800 shadow-xl">
+          <div className="flex flex-col justify-between gap-3 border-b border-gray-700 p-4 sm:flex-row sm:items-center">
+            <div className="min-w-0">
+              <h2 className="font-semibold">{selectedPlace?.name || 'India'}</h2>
+              <p className="truncate text-sm text-gray-400">{selectedPlace?.address || 'Search for a place to center the map.'}</p>
+            </div>
+            {selectedPlace && (
+              <div className="flex shrink-0 gap-4 text-sm">
+                <Link to={bookingsUrl} className="text-indigo-300 hover:text-indigo-200">Plan a ride</Link>
+                <Link to={rentalsUrl} className="text-indigo-300 hover:text-indigo-200">Nearby rentals</Link>
+                <a
+                  href={`https://www.google.com/maps/search/?api=1&query=${selectedPlace.latitude},${selectedPlace.longitude}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-indigo-300 hover:text-indigo-200"
+                >
+                  Open map
+                </a>
               </div>
             )}
           </div>
+          <iframe
+            key={mapUrl}
+            title={selectedPlace ? `Map of ${selectedPlace.name}` : 'Map of India'}
+            src={mapUrl}
+            className="h-[55vh] min-h-96 w-full border-0"
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+          />
         </div>
-        
-        {/* Selected Location Information */}
-        {selectedLocation && (
-          <div className="max-w-md mx-auto mt-8 p-4 bg-gray-800/90 backdrop-blur-sm rounded-lg border border-gray-700 shadow-lg">
-            <h3 className="text-xl font-semibold mb-3 flex items-center">
-              <MapPin className="h-5 w-5 mr-2 text-indigo-400" />
-              {selectedLocation}
-            </h3>
-            <div className="space-y-2">
-              <p className="text-gray-300">
-                <span className="font-medium">Address:</span> 123 Example Street, {selectedLocation}
-              </p>
-              <div className="flex justify-between">
-                <Link 
-                  to={`/bookings?location=${encodeURIComponent(selectedLocation)}`}
-                  className="text-indigo-400 hover:text-indigo-300 font-medium transition-colors"
-                >
-                  Book a ride to this location
-                </Link>
-                <Link 
-                  to={`/rentals?location=${encodeURIComponent(selectedLocation)}`}
-                  className="text-indigo-400 hover:text-indigo-300 font-medium transition-colors"
-                >
-                  Find nearby rentals
-                </Link>
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
-      
-      {/* Map Controls */}
-      <div className="absolute bottom-10 right-10 z-20 flex flex-col space-y-3">
-        <button className="h-10 w-10 bg-gray-800/90 backdrop-blur-sm rounded-full flex items-center justify-center border border-gray-700 hover:bg-gray-700/90 transition-colors">
-          <span className="text-xl font-bold">+</span>
-        </button>
-        <button className="h-10 w-10 bg-gray-800/90 backdrop-blur-sm rounded-full flex items-center justify-center border border-gray-700 hover:bg-gray-700/90 transition-colors">
-          <span className="text-xl font-bold">-</span>
-        </button>
       </div>
     </div>
   );

@@ -25,7 +25,7 @@ interface RentalBookingFormProps {
 const inputClass = 'w-full px-3 py-2 rounded-lg bg-navy-800/60 border border-white/10 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition';
 
 const RentalBookingForm: React.FC<RentalBookingFormProps> = ({ vehicle, onConfirm, onCancel }) => {
-  const [pickupLocation, setPickupLocation] = useState('');
+  const [pickupLocation, setPickupLocation] = useState(vehicle.rentalLocation.city);
   const [dropLocation, setDropLocation] = useState('');
   const [pickupDate, setPickupDate] = useState('');
   const [pickupTime, setPickupTime] = useState('10:00');

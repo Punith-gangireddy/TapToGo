@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, User, LogOut, CreditCard, Settings, Clock, MapPin } from 'lucide-react';
+import { ArrowLeft, ArrowRight, User, LogOut, CreditCard, Settings, Clock, MapPin, LocateFixed } from 'lucide-react';
 import { Card, CardContent, CardHeader } from '../components/ui/Card';
 import Button from '../components/ui/Button';
 import Badge from '../components/ui/Badge';
@@ -7,7 +7,7 @@ import { useAppContext } from '../contexts/AppContext';
 import { formatCurrency, formatDate } from '../utils/helpers';
 
 const Account = () => {
-  const { user } = useAppContext();
+  const { user, currentLocation, isLocating, locationError, locateUser } = useAppContext();
   
   if (!user) {
     return <LoginPage />;
@@ -51,6 +51,29 @@ const Account = () => {
                 </div>
                 <h3 className="text-xl font-semibold mb-1">{user.name}</h3>
                 <p className="text-gray-400 mb-4">{user.email}</p>
+                <div className="mb-5 w-full rounded-lg border border-gray-700 bg-gray-800/70 p-3">
+                  <div className="flex items-start gap-2">
+                    <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-indigo-400" />
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium">Current location</p>
+                      <p className="text-sm text-gray-400">
+                        {currentLocation
+                          ? [currentLocation.city, currentLocation.region].filter(Boolean).join(', ')
+                          : 'Share your location to see your city'}
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => void locateUser()}
+                    disabled={isLocating}
+                    className="mt-3 inline-flex items-center gap-2 text-sm font-medium text-indigo-300 hover:text-indigo-200 disabled:opacity-60"
+                  >
+                    <LocateFixed className="h-4 w-4" />
+                    {isLocating ? 'Finding location...' : 'Detect my location'}
+                  </button>
+                  {locationError && <p role="alert" className="mt-2 text-xs text-red-300">{locationError}</p>}
+                </div>
                 <div className="w-full mt-2 space-y-2">
                   <Button variant="outline" fullWidth className="justify-start">
                     <User className="h-5 w-5 mr-2" />

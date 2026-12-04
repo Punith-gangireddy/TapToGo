@@ -48,9 +48,21 @@ const TripPlanning = () => {
               <div className="relative h-48 overflow-hidden rounded-t-lg">
                 <img 
                   src={trip.image} 
-                  alt={trip.title}
+                  alt={`${trip.destination} tourist destination`}
+                  onError={event => { event.currentTarget.style.display = 'none'; }}
                   className="w-full h-full object-cover"
                 />
+                {trip.imageCredit && trip.imageSource && (
+                  <a
+                    href={trip.imageSource}
+                    target="_blank"
+                    rel="noreferrer"
+                    onClick={event => event.stopPropagation()}
+                    className="absolute bottom-2 right-2 rounded bg-black/60 px-2 py-1 text-[10px] text-white/90 hover:text-white"
+                  >
+                    Photo: {trip.imageCredit}
+                  </a>
+                )}
                 <div className="absolute top-4 right-4">
                   <Badge variant="primary">{trip.days} Days</Badge>
                 </div>
@@ -161,9 +173,21 @@ const TripPlanning = () => {
                   <div className="relative h-64">
                     <img 
                       src={trip.image} 
-                      alt={trip.title}
+                      alt={`${trip.destination} tourist destination`}
+                      onError={event => { event.currentTarget.style.display = 'none'; }}
                       className="w-full h-full object-cover"
                     />
+                    {trip.imageCredit && trip.imageSource && (
+                      <a
+                        href={trip.imageSource}
+                        target="_blank"
+                        rel="noreferrer"
+                        onClick={event => event.stopPropagation()}
+                        className="absolute bottom-2 right-2 rounded bg-black/60 px-2 py-1 text-[10px] text-white/90 hover:text-white"
+                      >
+                        Photo: {trip.imageCredit}
+                      </a>
+                    )}
                     <div className="absolute top-4 right-4">
                       <Badge variant="primary">{trip.days} Days</Badge>
                     </div>

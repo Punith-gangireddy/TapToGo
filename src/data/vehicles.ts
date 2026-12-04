@@ -2,6 +2,15 @@ import { Vehicle } from '../types';
 
 export const vehicleCategories = ['Economy', 'Sedan', 'SUV', 'Luxury', 'Tempo Traveller'] as const;
 
+const rentalLocations = {
+  hyderabad: { city: 'Hyderabad', latitude: 17.385, longitude: 78.4867 },
+  bengaluru: { city: 'Bengaluru', latitude: 12.9716, longitude: 77.5946 },
+  mumbai: { city: 'Mumbai', latitude: 19.076, longitude: 72.8777 },
+  delhi: { city: 'Delhi', latitude: 28.6139, longitude: 77.209 },
+  pune: { city: 'Pune', latitude: 18.5204, longitude: 73.8567 },
+  chennai: { city: 'Chennai', latitude: 13.0827, longitude: 80.2707 }
+} as const;
+
 export const vehicles: Vehicle[] = [
   {
     id: 'maruti-swift',
@@ -18,7 +27,8 @@ export const vehicles: Vehicle[] = [
     transmission: 'Manual',
     rating: 4.5,
     reviews: 1284,
-    features: ['Air Conditioning', 'Bluetooth Audio', 'Dual Airbags', 'ABS', '24.8 km/l mileage']
+    features: ['Air Conditioning', 'Bluetooth Audio', 'Dual Airbags', 'ABS', '24.8 km/l mileage'],
+    rentalLocation: rentalLocations.hyderabad
   },
   {
     id: 'hyundai-i20',
@@ -35,7 +45,8 @@ export const vehicles: Vehicle[] = [
     transmission: 'Automatic',
     rating: 4.6,
     reviews: 967,
-    features: ['Touchscreen Infotainment', 'Reverse Camera', 'Cruise Control', 'Apple CarPlay', 'Sunroof']
+    features: ['Touchscreen Infotainment', 'Reverse Camera', 'Cruise Control', 'Apple CarPlay', 'Sunroof'],
+    rentalLocation: rentalLocations.bengaluru
   },
   {
     id: 'baleno',
@@ -52,7 +63,8 @@ export const vehicles: Vehicle[] = [
     transmission: 'Automatic',
     rating: 4.5,
     reviews: 1102,
-    features: ['Apple CarPlay', 'Rear AC Vents', 'Push Button Start', 'LED Projector Headlamps']
+    features: ['Apple CarPlay', 'Rear AC Vents', 'Push Button Start', 'LED Projector Headlamps'],
+    rentalLocation: rentalLocations.mumbai
   },
   {
     id: 'honda-city',
@@ -69,7 +81,8 @@ export const vehicles: Vehicle[] = [
     transmission: 'Automatic',
     rating: 4.7,
     reviews: 1543,
-    features: ['Leather Seats', 'Rear AC Vents', 'Cruise Control', '6 Airbags', '506L Boot']
+    features: ['Leather Seats', 'Rear AC Vents', 'Cruise Control', '6 Airbags', '506L Boot'],
+    rentalLocation: rentalLocations.hyderabad
   },
   {
     id: 'hyundai-verna',
@@ -86,7 +99,8 @@ export const vehicles: Vehicle[] = [
     transmission: 'Automatic (DCT)',
     rating: 4.6,
     reviews: 876,
-    features: ['Ventilated Seats', 'Turbo Petrol', 'Bose Audio', 'ADAS Safety', 'Digital Cluster']
+    features: ['Ventilated Seats', 'Turbo Petrol', 'Bose Audio', 'ADAS Safety', 'Digital Cluster'],
+    rentalLocation: rentalLocations.delhi
   },
   {
     id: 'hyundai-creta',
@@ -103,7 +117,8 @@ export const vehicles: Vehicle[] = [
     transmission: 'Automatic',
     rating: 4.8,
     reviews: 2210,
-    features: ['Panoramic Sunroof', 'Ventilated Seats', 'ADAS', '10.25" Touchscreen', 'Hill Assist']
+    features: ['Panoramic Sunroof', 'Ventilated Seats', 'ADAS', '10.25" Touchscreen', 'Hill Assist'],
+    rentalLocation: rentalLocations.mumbai
   },
   {
     id: 'kia-seltos',
@@ -120,7 +135,8 @@ export const vehicles: Vehicle[] = [
     transmission: 'Automatic',
     rating: 4.7,
     reviews: 1789,
-    features: ['Bose Sound', '360° Camera', 'Ventilated Seats', 'Sunroof', 'Drive Modes']
+    features: ['Bose Sound', '360° Camera', 'Ventilated Seats', 'Sunroof', 'Drive Modes'],
+    rentalLocation: rentalLocations.bengaluru
   },
   {
     id: 'tata-harrier',
@@ -128,14 +144,17 @@ export const vehicles: Vehicle[] = [
     brand: 'Tata',
     category: 'SUV',
     pricePerDay: 3499,
-    image: '',
+    image: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/Tata_Buzzard_Sport%2C_GIMS_2019%2C_Le_Grand-Saconnex_%28GIMS0651%29.jpg/960px-Tata_Buzzard_Sport%2C_GIMS_2019%2C_Le_Grand-Saconnex_%28GIMS0651%29.jpg',
+    imageCredit: 'Matti Blume · CC BY-SA 4.0',
+    imageSource: 'https://commons.wikimedia.org/wiki/File:Tata_Buzzard_Sport,_GIMS_2019,_Le_Grand-Saconnex_(GIMS0651).jpg',
     description: 'Bold 5-seat SUV built on OMEGARC platform, superb for highway and hill drives.',
     seats: 5,
     fuel: 'Diesel',
     transmission: 'Automatic',
     rating: 4.7,
     reviews: 1345,
-    features: ['5-Star Safety', 'Panoramic Sunroof', 'Terrain Modes', 'JBL Audio', 'Cruise Control']
+    features: ['5-Star Safety', 'Panoramic Sunroof', 'Terrain Modes', 'JBL Audio', 'Cruise Control'],
+    rentalLocation: rentalLocations.pune
   },
   {
     id: 'mahindra-scorpio-n',
@@ -143,14 +162,17 @@ export const vehicles: Vehicle[] = [
     brand: 'Mahindra',
     category: 'SUV',
     pricePerDay: 3999,
-    image: '',
+    image: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/2024_Mahindra_Scorpio_Z8L_front.jpg/960px-2024_Mahindra_Scorpio_Z8L_front.jpg',
+    imageCredit: 'LuvsMG481 · CC BY-SA 4.0',
+    imageSource: 'https://commons.wikimedia.org/wiki/File:2024_Mahindra_Scorpio_Z8L_front.jpg',
     description: 'The legendary Indian SUV — 4WD capability, 7 seats and unmatched road presence.',
     seats: 7,
     fuel: 'Diesel',
     transmission: 'Automatic',
     rating: 4.8,
     reviews: 1650,
-    features: ['4WD', '7 Seats', 'Sony Audio', 'Adrenox Connected Tech', 'Diff Lock']
+    features: ['4WD', '7 Seats', 'Sony Audio', 'Adrenox Connected Tech', 'Diff Lock'],
+    rentalLocation: rentalLocations.chennai
   },
   {
     id: 'toyota-innova-crysta',
@@ -167,7 +189,8 @@ export const vehicles: Vehicle[] = [
     transmission: 'Automatic',
     rating: 4.9,
     reviews: 2876,
-    features: ['Captain Seats', 'Rear AC', '7 Seats', 'Huge Boot', 'Family Favourite']
+    features: ['Captain Seats', 'Rear AC', '7 Seats', 'Huge Boot', 'Family Favourite'],
+    rentalLocation: rentalLocations.hyderabad
   },
   {
     id: 'mahindra-xuv700',
@@ -184,7 +207,8 @@ export const vehicles: Vehicle[] = [
     transmission: 'Automatic',
     rating: 4.8,
     reviews: 1934,
-    features: ['Adrenox AI', 'Alexa Built-in', 'Panoramic Sunroof', 'ADAS', '7 Seats']
+    features: ['Adrenox AI', 'Alexa Built-in', 'Panoramic Sunroof', 'ADAS', '7 Seats'],
+    rentalLocation: rentalLocations.delhi
   },
   {
     id: 'toyota-fortuner',
@@ -201,7 +225,8 @@ export const vehicles: Vehicle[] = [
     transmission: 'Automatic',
     rating: 4.9,
     reviews: 2015,
-    features: ['4WD', '7 Seats', 'Ladder Frame', 'Premium Audio', 'Hill Descent']
+    features: ['4WD', '7 Seats', 'Ladder Frame', 'Premium Audio', 'Hill Descent'],
+    rentalLocation: rentalLocations.mumbai
   },
   {
     id: 'bmw-3-series',
@@ -218,7 +243,8 @@ export const vehicles: Vehicle[] = [
     transmission: 'Automatic (8-AT)',
     rating: 4.9,
     reviews: 642,
-    features: ['Sport Mode', 'Leather Interior', 'Harman Kardon', 'Head-Up Display', 'Parking Assist']
+    features: ['Sport Mode', 'Leather Interior', 'Harman Kardon', 'Head-Up Display', 'Parking Assist'],
+    rentalLocation: rentalLocations.bengaluru
   },
   {
     id: 'mercedes-c-class',
@@ -235,7 +261,8 @@ export const vehicles: Vehicle[] = [
     transmission: 'Automatic (9G-Tronic)',
     rating: 5.0,
     reviews: 538,
-    features: ['Burmester Audio', 'Ambient Lighting', 'Digital Cockpit', 'Memory Seats', 'Chauffeur Ready']
+    features: ['Burmester Audio', 'Ambient Lighting', 'Digital Cockpit', 'Memory Seats', 'Chauffeur Ready'],
+    rentalLocation: rentalLocations.delhi
   },
   {
     id: 'tempo-traveller',
@@ -252,6 +279,7 @@ export const vehicles: Vehicle[] = [
     transmission: 'Manual',
     rating: 4.6,
     reviews: 1876,
-    features: ['12 Push-back Seats', 'Full AC', 'LED Ceiling', 'Luggage Carrier', 'Driver Included']
+    features: ['12 Push-back Seats', 'Full AC', 'LED Ceiling', 'Luggage Carrier', 'Driver Included'],
+    rentalLocation: rentalLocations.mumbai
   }
 ];
